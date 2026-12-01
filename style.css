@@ -898,10 +898,16 @@ body {
 }
 
 /* Stack the panels on smaller screens for readability. */
+/* minmax(0, 1fr) (not plain 1fr) so wide content such as the hourly strip
+   scrolls inside its box instead of stretching the whole page. */
 @media (max-width: 800px) {
   #screen-home.active {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+#screen-home.active > * {
+  min-width: 0;
 }
 
 /* Add space between the outfit cards and the editing button. */
@@ -2022,13 +2028,32 @@ body {
   background: transparent;
 }
 
+/* Phones: show fewer hours at once. Each card is sized as a share of the
+   strip's width, so 3 whole cards fit with a sliver of the 4th showing to
+   hint that it scrolls. The rest is a swipe away. */
 @media (max-width: 600px) {
+  .hourly-weather-strip {
+    scroll-padding-left: 0.1rem;
+    overscroll-behavior-x: contain;
+  }
+
   .hourly-weather-hint {
     display: none;
   }
 
   .hourly-item {
-    width: 70px;
+    width: calc((100% - 3 * 0.6rem) / 3.6);
+    min-width: 64px;
+    max-width: 96px; /* keeps cards sensible on large phones / small tablets */
+    padding: 0.55rem 0.25rem 0.6rem;
+  }
+
+  .hourly-icon {
+    font-size: 1.5rem;
+  }
+
+  .hourly-temp {
+    font-size: 1rem;
   }
 }
 
@@ -2089,5 +2114,64 @@ body {
     flex: 1;
     padding: 0.5rem 0.6rem;
     font-size: 0.8rem;
+  }
+
+  .outfit-later-picker {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* ===== PHONE LAYOUT: MAIN PAGE ===== */
+@media (max-width: 600px) {
+  .main-container {
+    margin: 1.2rem auto;
+    padding: 0 0.8rem;
+  }
+
+  /* Header: logo and links share a row, and wrap instead of overflowing
+     on very narrow phones. */
+  .app-header {
+    flex-wrap: wrap;
+    gap: 0.3rem 0.8rem;
+  }
+
+  .logo {
+    font-size: 1rem;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .nav-links {
+    gap: 0.7rem;
+  }
+
+  .nav-btn {
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .nav-btn.active::after {
+    bottom: -0.9rem;
+  }
+
+  /* Tighter white boxes so content gets the width. */
+  #screen-home .outfit-weather-panel,
+  #screen-home .outfit-section {
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  #outfit-weather-summary .weather-temp {
+    font-size: 2.8rem;
+  }
+
+  /* Shorter clothing photos so the outfit isn't four screens tall. */
+  #screen-home .outfit-grid .garment-card>img {
+    height: 140px;
+  }
+
+  #view-edit-outfit-btn {
+    width: 100%;
   }
 }
